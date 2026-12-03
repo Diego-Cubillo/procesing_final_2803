@@ -1,6 +1,10 @@
 int scene = 1;
 
-boolean usedAI = false;
+int homeworkMethod = 0;
+// 0 = Manual
+// 1 = Regular AI
+// 2 = Specialized AI Tutor
+
 boolean homeworkCompleted = false;
 
 int homeworkGrade = 0;
@@ -100,58 +104,145 @@ void scene1() {
 void scene2() {
   drawTitle("Math Assignment");
 
-  drawEquation(150);
-
   // AI option
-  drawButton(140, 230, 320, 210, "");
+  drawButton(50, 230, 280, 210, "");
 
   // Computer
   fill(15, 25, 40);
-  rect(215, 255, 170, 100, 8);
+  rect(105, 255, 170, 100, 8);
 
   fill(100, 180, 255);
   textAlign(CENTER, CENTER);
   textSize(40);
-  text("AI", 300, 305);
+  text("AI", 190, 305);
 
   fill(170);
-  rect(200, 360, 200, 10, 3);
+  rect(90, 360, 200, 10, 3);
 
   fill(255);
   textSize(24);
-  text("Use AI", 300, 410);
+  text("Use AI", 190, 410);
+
+  // Specialized AI Tutor option
+  drawButton(360, 230, 280, 210, "");
+
+  // Computer
+  fill(15, 25, 40);
+  rect(415, 255, 170, 100, 8);
+
+  fill(100, 230, 160);
+  textSize(35);
+  text("AI", 500, 285);
+
+  textSize(22);
+  text("TUTOR", 500, 325);
+
+  fill(170);
+  rect(400, 360, 200, 10, 3);
+
+  fill(255);
+  textSize(24);
+  text("Specialized AI Tutor", 500, 410);
 
   // Manual option
-  drawButton(540, 230, 320, 210, "");
+  drawButton(670, 230, 280, 210, "");
 
   // Paper
   fill(250);
-  rect(655, 250, 90, 125, 3);
+  rect(765, 250, 90, 125, 3);
 
   stroke(130);
   for (int i = 270; i < 365; i += 15) {
-    line(670, i, 730, i);
+    line(780, i, 840, i);
   }
   noStroke();
 
   fill(255);
   textSize(24);
-  text("Do it myself", 700, 410);
+  text("Do it myself", 810, 410);
 
   dialogue(
     "Student",
     "Hmm... what should I do? If I turn the homework "
     + "in late, I will have a late penalty..."
-    );
+  );
 }
 
 void scene3() {
   drawTitle("Completing the homework");
 
-  if (usedAI) {
+  if (homeworkMethod == 1) {
     drawAIHomework();
+  } else if (homeworkMethod == 2) {
+    drawAITutorHomework();
   } else {
     drawManualHomework();
+  }
+}
+
+void drawAITutorHomework() {
+  drawEquation(120);
+
+  if (!homeworkCompleted) {
+    int remaining = getRemainingTime(10);
+
+    // AI Tutor panel
+    noStroke();
+    fill(40, 60, 85);
+    rect(200, 160, 600, 180, 15);
+
+    // AI Tutor title
+    fill(100, 230, 160);
+    textAlign(CENTER, CENTER);
+    textSize(24);
+    text("AI Tutor", 500, 190);
+
+    // Intermediate steps
+    fill(255);
+    textSize(30);
+    text("3x + 2x = 164 - 24", 500, 235);
+    text("5x = 140", 500, 275);
+
+    // Final hint
+    fill(100, 230, 160);
+    textSize(20);
+    text("Can you isolate x now?", 500, 315);
+
+    // Timer and answer box
+    drawTimer(remaining, 500, 375);
+    drawAnswerBox(350, 410);
+
+    // Incorrect answer feedback
+    fill(255, 120, 120);
+    textAlign(CENTER, CENTER);
+    textSize(18);
+    text(feedback, 500, 490);
+
+    dialogue(
+      "Student",
+      "The AI tutor helped me! Now I just need to isolate x."
+    );
+
+    drawHint("Type your answer and press ENTER");
+
+  } else {
+    drawGrade(homeworkGrade, 500, 300);
+
+    if (homeworkGrade == 50) {
+      dialogue(
+        "Student",
+        "I missed the deadline, but the AI tutor helped "
+        + "me understand the problem!"
+      );
+    } else {
+      dialogue(
+        "Student",
+        "I finished on time! The AI tutor helped me "
+        + "understand how to solve the problem."
+      );
+    }
+
+    drawHint("Press RIGHT ARROW to continue");
   }
 }
 
@@ -164,16 +255,7 @@ void drawAIHomework() {
   fill(40, 60, 85);
   rect(200, 200, 600, 180, 15);
 
-  fill(255);
-  textAlign(CENTER, CENTER);
-  textSize(24);
-  text("AI Response", 500, 240);
-
-  fill(100, 230, 160);
-  textSize(45);
-  text("x = 28", 500, 310);
-
-  drawGrade(homeworkGrade, 500, 440);
+  drawGrade(homeworkGrade, 500, 280);
 
   dialogue(
     "Student",
@@ -228,7 +310,7 @@ void drawManualHomework() {
 void scene4() {
   drawTitle("Exam Day");
 
-  int remaining = getRemainingTime(5);
+  int remaining = getRemainingTime(10);
 
   drawEquation(160);
   drawTimer(remaining, 500, 240);
@@ -242,7 +324,7 @@ void scene4() {
 
   drawHint("Only ONE attempt. Press ENTER to submit");
 
-  if (millis() - startTime >= 5000) {
+  if (millis() - startTime >= 10000) {
     examGrade = 0;
     changeScene(5);
   }
@@ -292,38 +374,78 @@ void scene7() {
   drawTitle("What does research tell us?");
 
   // Expert character
-  drawStudent(150, 250);
+  drawStudent(140, 250);
 
   // Information panel
+  noStroke();
   fill(40, 60, 85);
-  rect(280, 100, 650, 360, 15);
+  rect(250, 100, 700, 360, 15);
 
-  fill(100, 230, 160);
+  // Vertical divider
+  stroke(130, 150, 175);
+  strokeWeight(1);
+  line(600, 120, 600, 410);
+  noStroke();
+
   textAlign(CENTER, CENTER);
-  textSize(65);
-  text("+48%", 605, 165);
+
+  // Column titles
+  fill(255);
+  textSize(28);
+  text("Unrestricted AI", 425, 135);
+  text("AI Tutor", 775, 135);
+
+  // Regular AI practice performance
+  fill(100, 230, 160);
+  textSize(58);
+  text("+48%", 425, 200);
 
   fill(255);
-  textSize(23);
-  text("Practice performance", 605, 225);
+  textSize(21);
+  text("Practice performance", 425, 250);
 
+  // AI Tutor practice performance
+  fill(100, 230, 160);
+  textSize(58);
+  text("+127%", 775, 200);
+
+  fill(255);
+  textSize(21);
+  text("Practice performance", 775, 250);
+
+  // Regular AI exam performance
   fill(255, 100, 100);
-  textSize(65);
-  text("-17%", 605, 310);
+  textSize(58);
+  text("-17%", 425, 320);
 
   fill(255);
-  textSize(23);
-  text("Independent exam performance", 605, 370);
+  textSize(21);
+  text("Exam performance", 425, 370);
 
-  textSize(16);
+  // AI Tutor exam performance
+  fill(185, 205, 227);
+  textSize(38);
+  text("No change", 775, 320);
+
+  fill(255);
+  textSize(21);
+  text("Exam performance", 775, 370);
+
+  // Research citation
   fill(180);
-  text("Bastani et al. (2025)", 605, 425);
+  textSize(16);
+  text("Bastani et al. (2025) - Compared to the control group",
+       600, 425);
 
+  textSize(13);
+
+  // Expert conclusion
   dialogue(
     "Expert",
-    "AI can improve immediate performance, but relying "
-    + "on it for answers may undermine independent learning."
-    );
+    "AI can support learning when designed to guide students "
+    + "rather than simply provide answers. "
+    + "What matters is how we use it."
+  );
 
   drawHint("Press R to restart the game");
 }
@@ -332,12 +454,16 @@ void mousePressed() {
   if (scene == 1) {
     changeScene(2);
   } else if (scene == 2) {
-
-    if (isInside(140, 230, 320, 210)) {
-      usedAI = true;
+    if (isInside(50, 230, 280, 210)) {
+      homeworkMethod = 1;
       changeScene(3);
-    } else if (isInside(540, 230, 320, 210)) {
-      usedAI = false;
+
+    } else if (isInside(360, 230, 280, 210)) {
+      homeworkMethod = 2;
+      changeScene(3);
+
+    } else if (isInside(670, 230, 280, 210)) {
+      homeworkMethod = 0;
       changeScene(3);
     }
   } else if (scene == 6) {
@@ -373,8 +499,7 @@ void keyPressed() {
   }
 
   // Check whether the user can enter an answer
-  boolean manualHomework =
-    scene == 3 && !usedAI && !homeworkCompleted;
+  boolean manualHomework = (scene == 3 && homeworkMethod != 1 && !homeworkCompleted);
 
   boolean exam = scene == 4;
 
@@ -417,8 +542,7 @@ void submitHomework() {
 }
 
 void submitExam() {
-  if (answer.equals("28") &&
-    millis() - startTime < 5000) {
+  if (answer.equals("28")) {
 
     examGrade = 100;
   } else {
@@ -429,7 +553,7 @@ void submitExam() {
 }
 
 void resetGame() {
-  usedAI = false;
+  homeworkMethod = 0;
   homeworkCompleted = false;
 
   homeworkGrade = 0;
