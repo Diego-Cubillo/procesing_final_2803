@@ -1,28 +1,19 @@
 int scene = 1;
+
 int homeworkMethod = 0; // 0 = Manual, 1 = AI, 2 = AI Tutor
-
 boolean homeworkCompleted = false;
-
 int homeworkGrade = 0;
-int examGrade = 0;
-int startTime = 0;
 
-final int TIME_LIMIT = 10000;
+int examGrade = 0;
+
+int startTime = 0;
+int TIME_LIMIT = 10000;
 
 String answer = "";
 String feedback = "";
 
-// Colors
-color WHITE = color(255);
-color GREEN = color(100, 230, 160);
-color RED = color(255, 100, 100);
-color BLUE = color(100, 180, 255);
-color GRAY = color(180);
-color PANEL = color(40, 60, 85);
-
 void setup() {
   size(1000, 650);
-  textFont(createFont("Arial", 24));
 }
 
 void draw() {
@@ -51,38 +42,14 @@ void changeScene(int nextScene) {
 void scene1() {
   drawTitle("One minute before midnight");
 
-  // Floor
-  fill(65, 55, 50);
-  rect(0, 420, width, 230);
-
-  // Clock
-  fill(10, 15, 25);
-  rect(70, 100, 200, 75, 10);
-  drawText("11:59 PM", 170, 137, 35, RED);
-
-  // Desk
-  fill(130, 90, 60);
-  rect(480, 350, 380, 25);
-  rect(500, 375, 20, 130);
-  rect(820, 375, 20, 130);
-
-  // Monitor
-  fill(10);
-  rect(550, 150, 260, 170, 8);
-
-  fill(70, 150, 110);
-  rect(560, 160, 240, 150);
-
-  fill(100, 180, 130);
-  triangle(560, 310, 650, 190, 750, 310);
-
-  fill(50);
-  rect(665, 320, 30, 30);
-
+  drawFloor();
+  drawClock();
+  drawDesk();
+  drawMonitor();
   drawStudent(350, 320);
 
   dialogue("Student", "Oh shoot, I totally forgot about my assignment!");
-  drawHint("Click anywhere to continue");
+  drawText("Click anywhere to continue", 500, 625, 17, color(180));
 }
 
 
@@ -95,24 +62,16 @@ void scene2() {
   drawButton(670, 230, 280, 210, "");
 
   // Regular AI
-  drawComputer(190, "AI", BLUE);
-  drawText("Use AI", 190, 410, 24, WHITE);
+  drawComputer(190, "AI", color(100, 180, 255));
+  drawText("Use AI", 190, 410, 24, color(255));
 
   // AI Tutor
-  drawComputer(500, "AI TUTOR", GREEN);
-  drawText("Specialized AI Tutor", 500, 410, 24, WHITE);
+  drawComputer(500, "AI TUTOR", color(100, 230, 160));
+  drawText("Specialized AI Tutor", 500, 410, 24, color(255));
 
   // Manual homework
-  fill(250);
-  rect(765, 250, 90, 125, 3);
-
-  stroke(130);
-  for (int i = 270; i < 365; i += 15) {
-    line(780, i, 840, i);
-  }
-  noStroke();
-
-  drawText("Do it myself", 810, 410, 24, WHITE);
+  drawPaper();
+  drawText("Do it myself", 810, 410, 24, color(255));
 
   dialogue("Student", "Hmm... what should I do? If I turn the homework in late, I will have a late penalty...");
 }
@@ -120,7 +79,7 @@ void scene2() {
 // SCENE 3: Complete homework
 void scene3() {
   drawTitle("Completing the homework");
-  drawEquation(120);
+  drawText("Solve for x: 3x + 24 = 164 - 2x", 500, 120, 32, color(255));
 
   // Display homework results
   if (homeworkCompleted) {
@@ -134,19 +93,19 @@ void scene3() {
       dialogue("Student", "I finished on time and learned the material!");
     }
 
-    drawHint("Press RIGHT ARROW to continue");
+    drawText("Press RIGHT ARROW to continue", 500, 625, 17, color(180));
     return;
   }
 
   // Additional help from the AI Tutor
   if (homeworkMethod == 2) {
-    fill(PANEL);
+    fill(color(40, 60, 85));
     rect(200, 160, 600, 180, 15);
 
-    drawText("AI Tutor", 500, 190, 24, GREEN);
-    drawText("3x + 2x = 164 - 24", 500, 235, 30, WHITE);
-    drawText("5x = 140", 500, 275, 30, WHITE);
-    drawText("Can you isolate x now?", 500, 315, 20, GREEN);
+    drawText("AI Tutor", 500, 190, 24, color(100, 230, 160));
+    drawText("3x + 2x = 164 -n  24", 500, 235, 30, color(255));
+    drawText("5x = 140", 500, 275, 30, color(255));
+    drawText("Can you isolate x now?", 500, 315, 20, color(100, 230, 160));
 
     dialogue("Student", "The AI tutor helped me! Now I just need to isolate x.");
 
@@ -157,22 +116,22 @@ void scene3() {
   // Shared by manual homework and AI Tutor
   drawTimer(500, 375);
   drawAnswerBox(350, 410);
-  drawText(feedback, 500, 490, 18, RED);
+  drawText(feedback, 500, 490, 18, color(255, 100, 100));
 
-  drawHint("Type your answer and press ENTER");
+  drawText("Type your answer and press ENTER", 500, 625, 17, color(180));
 }
 
 
 // SCENE 4: Exam
 void scene4() {
   drawTitle("Exam Day");
-  drawEquation(160);
+  drawText("Solve for x: 3x + 24 = 164 - 2x", 500, 160, 32, color(255));
 
   drawTimer(500, 240);
   drawAnswerBox(350, 320);
 
   dialogue("Student", "Test day! Not sure how I'll do, but I'll try my best!");
-  drawHint("Only ONE attempt. Press ENTER to submit");
+  drawText("Only ONE attempt. Press ENTER to submit", 500, 625, 17, color(180));
 
   if (millis() - startTime >= TIME_LIMIT) {
     examGrade = 0;
@@ -192,7 +151,7 @@ void scene5() {
     dialogue("Student", "I don't know how to do this... Aw man, I failed.");
   }
 
-  drawHint("Press RIGHT ARROW to continue");
+  drawText("Press RIGHT ARROW to continue", 500, 625, 17, color(180));
 }
 
 
@@ -202,13 +161,13 @@ void scene6() {
 
   int finalGrade = round(homeworkGrade * 0.1 + examGrade * 0.9);
 
-  drawText("Homework (10%): " + homeworkGrade + "%", 500, 150, 25, WHITE);
-  drawText("Exam (90%): " + examGrade + "%", 500, 200, 25, WHITE);
+  drawText("Homework (10%): " + homeworkGrade + "%", 500, 150, 25, color(255));
+  drawText("Exam (90%): " + examGrade + "%", 500, 200, 25, color(255));
 
   drawGrade(finalGrade, 500, 330);
   drawButton(400, 460, 200, 70, "WHY?");
 
-  drawHint("Click WHY? to understand your results");
+  drawText("Click WHY? to understand your results", 500, 625, 17, color(180));
 }
 
 
@@ -217,7 +176,7 @@ void scene7() {
   drawTitle("What does research tell us?");
   drawStudent(140, 250);
 
-  fill(PANEL);
+  fill(color(40, 60, 85));
   rect(250, 100, 700, 360, 15);
 
   // Column divider
@@ -226,26 +185,25 @@ void scene7() {
   noStroke();
 
   // Unrestricted AI
-  drawText("Unrestricted AI", 425, 135, 28, WHITE);
-  drawText("+48%", 425, 200, 58, GREEN);
-  drawText("Practice performance", 425, 250, 21, WHITE);
-  drawText("-17%", 425, 320, 58, RED);
-  drawText("Exam performance", 425, 370, 21, WHITE);
+  drawText("Unrestricted AI", 425, 135, 28, color(255));
+  drawText("+48%", 425, 200, 58, color(100, 230, 160));
+  drawText("Practice performance", 425, 250, 21, color(255));
+  drawText("-17%", 425, 320, 58, color(255, 100, 100));
+  drawText("Exam performance", 425, 370, 21, color(255));
 
   // AI Tutor
-  drawText("AI Tutor", 775, 135, 28, WHITE);
-  drawText("+127%", 775, 200, 58, GREEN);
-  drawText("Practice performance", 775, 250, 21, WHITE);
-  drawText("No significant change", 775, 320, 26, GRAY);
-  drawText("Exam performance", 775, 370, 21, WHITE);
+  drawText("AI Tutor", 775, 135, 28, color(255));
+  drawText("+127%", 775, 200, 58, color(100, 230, 160));
+  drawText("Practice performance", 775, 250, 21, color(255));
+  drawText("No significant change", 775, 320, 26, color(180));
+  drawText("Exam performance", 775, 370, 21, color(255));
 
   drawText("Bastani et al. (2025) - Compared to the control group",
-    600, 425, 16, GRAY);
+    600, 425, 16, color(180));
 
-  dialogue("Expert", "Both AI tools improved practice performance, but unrestricted AI "
-    + "harmed independent exam performance. AI tutors largely avoided this effect.");
+  dialogue("Expert", "Both AI tools improved practice performance, but unrestricted AI harmed independent exam performance. AI tutors largely avoided this effect.");
 
-  drawHint("Press R to restart the game");
+  drawText("Press R to restart the game", 500, 625, 17, color(180));
 }
 
 
@@ -357,7 +315,8 @@ void resetGame() {
 }
 
 
-// DRAWING FUNCTIONS
+// ------------- DRAWING HELPER FUNCTIONS ------------- // 
+
 void drawText(String message, int x, int y, int size, color c) {
   fill(c);
   textAlign(CENTER, CENTER);
@@ -366,15 +325,7 @@ void drawText(String message, int x, int y, int size, color c) {
 }
 
 void drawTitle(String title) {
-  drawText(title, 500, 50, 36, WHITE);
-}
-
-void drawEquation(int y) {
-  drawText("Solve for x: 3x + 24 = 164 - 2x", 500, y, 32, WHITE);
-}
-
-void drawHint(String message) {
-  drawText(message, 500, 625, 17, GRAY);
+  drawText(title, 500, 50, 36, color(255));
 }
 
 boolean isInside(int x, int y, int w, int h) {
@@ -388,11 +339,11 @@ void drawButton(int x, int y, int w, int h, String label) {
   if (isInside(x, y, w, h)) {
     fill(65, 105, 165);
   } else {
-    fill(PANEL);
+    fill(color(40, 60, 85));
   }
 
   rect(x, y, w, h, 12);
-  drawText(label, x + w / 2, y + h / 2, 25, WHITE);
+  drawText(label, x + w / 2, y + h / 2, 25, color(255));
 }
 
 void drawComputer(int x, String label, color c) {
@@ -409,14 +360,30 @@ void drawGrade(int grade, int x, int y) {
   color gradeColor;
 
   if (grade >= 90) {
-    gradeColor = GREEN;
+    gradeColor = color(100, 230, 160);
   } else if (grade >= 50) {
     gradeColor = color(255, 200, 80);
   } else {
-    gradeColor = RED;
+    gradeColor = color(255, 100, 100);
   }
 
   drawText(grade + "%", x, y, 80, gradeColor);
+}
+
+
+void dialogue(String speaker, String message) {
+  noStroke();
+  fill(10, 18, 30);
+  rect(30, 510, 940, 90, 12);
+
+  textAlign(LEFT, TOP);
+  textSize(20);
+
+  fill(color(100, 180, 255));
+  text(speaker, 50, 520);
+
+  fill(color(255));
+  text(message, 50, 550, 900, 48);
 }
 
 void drawAnswerBox(int x, int y) {
@@ -434,28 +401,52 @@ void drawTimer(int x, int y) {
   int remaining = max(0, TIME_LIMIT / 1000 - elapsed);
 
   if (remaining == 0) {
-    drawText("LATE", x, y, 45, RED);
+    drawText("LATE", x, y, 45, color(255, 100, 100));
   } else if (remaining <= 3) {
-    drawText("00:" + nf(remaining, 2), x, y, 45, RED);
+    drawText("00:" + nf(remaining, 2), x, y, 45, color(255, 100, 100));
   } else {
-    drawText("00:" + nf(remaining, 2), x, y, 45, WHITE);
+    drawText("00:" + nf(remaining, 2), x, y, 45, color(255));
   }
 }
 
+void drawPaper() {
+  fill(250);
+  rect(765, 250, 90, 125, 3);
 
-void dialogue(String speaker, String message) {
+  stroke(130);
+  for (int i = 270; i < 365; i += 15) {
+    line(780, i, 840, i);
+  }
   noStroke();
-  fill(10, 18, 30);
-  rect(30, 510, 940, 90, 12);
+}
 
-  textAlign(LEFT, TOP);
-  textSize(20);
+void drawFloor() {
+  fill(65, 55, 50);
+  rect(0, 420, width, 230);
+}
 
-  fill(BLUE);
-  text(speaker, 50, 520);
+void drawClock(){
+  fill(10, 15, 25);
+  rect(70, 100, 200, 75, 10);
+  drawText("11:59 PM", 170, 137, 35, color(255, 100, 100));
+}
 
-  fill(WHITE);
-  text(message, 50, 550, 900, 48);
+void drawDesk() {
+  fill(130, 90, 60);
+  rect(480, 350, 380, 25);
+  rect(500, 375, 20, 130);
+  rect(820, 375, 20, 130);
+}
+
+void drawMonitor() {
+  fill(10);
+  rect(550, 150, 260, 170, 8);
+  fill(70, 150, 110);
+  rect(560, 160, 240, 150);
+  fill(100, 180, 130);
+  triangle(560, 310, 650, 190, 750, 310);
+  fill(50);
+  rect(665, 320, 30, 30);
 }
 
 void drawStudent(int x, int y) {
